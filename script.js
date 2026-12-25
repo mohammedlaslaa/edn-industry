@@ -82,15 +82,24 @@
   });
 
   var schema = document.getElementById("schema");
+  var stepsEl = document.getElementById("steps");
   if ("IntersectionObserver" in window && !reduce) {
     var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add(e.target === schema ? "go" : "seen"); io.unobserve(e.target); } });
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        if (e.target === schema) e.target.classList.add("go");
+        else if (e.target === stepsEl) e.target.classList.add("seen");
+        else e.target.classList.add("seen");
+        io.unobserve(e.target);
+      });
     }, {threshold:.15});
     document.querySelectorAll(".rv").forEach(function(el, k){ el.style.transitionDelay = (k % 3) * 90 + "ms"; io.observe(el); });
     io.observe(schema);
+    if (stepsEl) io.observe(stepsEl);
   } else {
     document.querySelectorAll(".rv").forEach(function(el){ el.classList.add("seen"); });
     schema.classList.add("go");
+    if (stepsEl) stepsEl.classList.add("seen");
   }
 
   form.addEventListener("submit", function(e){
